@@ -148,6 +148,4 @@ http://localhost:4000/docs
 |--------|------|
 | `npm run dev` | Vite 개발 서버 실행 |
 | `npm run build` | 프로덕션 빌드 |
-| `npm run preview` | 빌드 결과 미리보기 |
-| `npm run lint` | ESLint 코드 검사 |
 | `npm run server` | Express 백엔드 서버 실행 |
