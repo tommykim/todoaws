@@ -9,11 +9,9 @@ React와 Node.js/Express를 이용한 풀스택 Todo 애플리케이션입니다
 | 영역 | 기술 | 버전 |
 |------|------|------|
 | 프론트엔드 | React | 19.2.0 |
-| 번들러 | Vite | 7.3.1 |
 | 백엔드 | Express | 4.19.2 |
 | 데이터베이스 | MySQL2 | 3.11.3 |
 | API 문서 | Swagger UI Express | 5.0.1 |
-| 코드 품질 | ESLint | 9.39.1 |
 
 ---
 
