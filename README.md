@@ -24,9 +24,6 @@ my-react-app/
 │   ├── App.jsx                     # 메인 컴포넌트 (상태/API 관리)
 │   ├── App.css                     # Todo 앱 스타일
 │   ├── index.css                   # 전역 스타일
-│   ├── box.jsx                     # 테스트용 컴포넌트
-│   ├── assets/
-│   │   └── react.svg
 │   └── components/
 │       ├── TodoForm.jsx            # 입력 폼 컴포넌트
 │       ├── TodoList.jsx            # 목록 컨테이너 컴포넌트
