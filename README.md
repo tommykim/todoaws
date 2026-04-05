@@ -18,7 +18,7 @@ React와 Node.js/Express를 이용한 풀스택 Todo 애플리케이션입니다
 ## 프로젝트 구조
 
 ```
-my-react-app/
+todo/
 ├── src/
 │   ├── main.jsx                    # React 진입점
 │   ├── App.jsx                     # 메인 컴포넌트 (상태/API 관리)
