@@ -197,9 +197,52 @@ sudo apt update
 sudo apt upgrade -y
 ```
 
+커널 업데이트 안내가 나오면 한 번 재부팅한 뒤 다시 접속하는 것을 권장합니다.
+
+```bash
+sudo reboot
+```
+
 ---
 
-## 3. Node.js 설치
+## 3. Swap 메모리 설정
+
+EC2 `t2.micro`, `t3.micro`처럼 메모리가 1GB 수준인 인스턴스에서는 Node.js 설치, `npm install`, `npm run build`, MySQL 설치 과정에서 메모리가 부족해 SSH가 멈춘 것처럼 보일 수 있습니다.
+
+작은 인스턴스를 사용하는 경우 Node.js를 설치하기 전에 2GB swap 파일을 먼저 설정하는 것을 권장합니다.
+
+현재 메모리와 swap 상태를 확인합니다.
+
+```bash
+free -h
+```
+
+2GB swap 파일을 생성하고 활성화합니다.
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+```
+
+swap이 적용됐는지 확인합니다.
+
+```bash
+free -h
+```
+
+재부팅 후에도 swap이 유지되도록 `/etc/fstab`에 등록합니다.
+
+```bash
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+이미 swap이 충분히 잡혀 있다면 이 단계는 생략할 수 있습니다.
+
+---
+
+## 4. Node.js 설치
 
 Node.js 20 LTS 설치 예시입니다.
 
@@ -217,7 +260,7 @@ npm -v
 
 ---
 
-## 4. Apache 설치
+## 5. Apache 설치
 
 ```bash
 sudo apt install -y apache2
@@ -237,7 +280,7 @@ http://EC2_PUBLIC_IP
 
 ---
 
-## 5. MySQL 설치 및 DB 생성
+## 6. MySQL 설치 및 DB 생성
 
 MySQL 서버를 EC2 내부에 설치하는 방식입니다.
 
@@ -291,7 +334,7 @@ const pool = mysql.createPool({
 
 ---
 
-## 6. 프로젝트 업로드 또는 클론
+## 7. 프로젝트 업로드 또는 클론
 
 EC2의 `/var/www/todo-app` 경로에 프로젝트를 배치하는 예시입니다.
 
@@ -327,7 +370,7 @@ cd /var/www/todo-app
 
 ---
 
-## 7. 의존성 설치 및 React 빌드
+## 8. 의존성 설치 및 React 빌드
 
 ```bash
 cd /var/www/todo-app
@@ -339,7 +382,7 @@ npm run build
 
 ---
 
-## 8. Node.js 백엔드 실행 테스트
+## 9. Node.js 백엔드 실행 테스트
 
 먼저 직접 백엔드 서버가 실행되는지 확인합니다.
 
@@ -360,7 +403,7 @@ curl http://127.0.0.1:4000/api/todos
 
 ---
 
-## 9. systemd로 Node.js 서버 등록
+## 10. systemd로 Node.js 서버 등록
 
 Node.js 서버가 EC2 재부팅 후에도 자동 실행되도록 systemd 서비스를 만듭니다.
 
@@ -416,11 +459,11 @@ curl http://127.0.0.1:4000/api/todos
 
 ---
 
-## 10. Apache Reverse Proxy 설정
+## 11. Apache Reverse Proxy 설정
 
 Apache가 React 정적 파일을 서빙하고, `/api`, `/docs` 요청은 Node.js 백엔드로 전달하도록 설정합니다.
 
-### 10-1. Apache 모듈 활성화
+### 11-1. Apache 모듈 활성화
 
 ```bash
 sudo a2enmod proxy
@@ -429,7 +472,7 @@ sudo a2enmod rewrite
 sudo a2enmod headers
 ```
 
-### 10-2. VirtualHost 설정 파일 생성
+### 11-2. VirtualHost 설정 파일 생성
 
 ```bash
 sudo nano /etc/apache2/sites-available/todo-app.conf
@@ -475,7 +518,7 @@ sudo nano /etc/apache2/sites-available/todo-app.conf
 ServerName example.com
 ```
 
-### 10-3. 사이트 활성화
+### 11-3. 사이트 활성화
 
 ```bash
 sudo a2dissite 000-default.conf
@@ -488,7 +531,7 @@ sudo systemctl reload apache2
 
 ---
 
-## 11. 배포 확인
+## 12. 배포 확인
 
 브라우저에서 접속합니다.
 
@@ -518,7 +561,7 @@ http://EC2_PUBLIC_IP/api/todos
 
 ---
 
-## 12. HTTPS 적용 선택 사항
+## 13. HTTPS 적용 선택 사항
 
 도메인을 EC2에 연결했다면 Let's Encrypt와 Certbot으로 HTTPS를 적용할 수 있습니다.
 
@@ -541,7 +584,7 @@ https://example.com
 
 ---
 
-## 13. 배포 후 업데이트 방법
+## 14. 배포 후 업데이트 방법
 
 코드를 수정한 뒤 EC2에서 다시 배포할 때는 아래 순서로 진행합니다.
 
@@ -560,7 +603,7 @@ sudo systemctl reload apache2
 
 ---
 
-## 14. 자주 발생하는 문제
+## 15. 자주 발생하는 문제
 
 ### 화면은 뜨는데 Todo 목록이 안 보이는 경우
 
@@ -602,6 +645,16 @@ SELECT * FROM todos;
 ```
 
 `server.js`의 MySQL 계정, 비밀번호, 데이터베이스 이름이 실제 설정과 같은지 확인합니다.
+
+### Node.js 설치 또는 npm install 중 멈춘 것처럼 보이는 경우
+
+메모리가 부족한 작은 EC2 인스턴스에서는 패키지 설치나 빌드 중 SSH 응답이 느려질 수 있습니다. 먼저 메모리와 swap 상태를 확인합니다.
+
+```bash
+free -h
+```
+
+swap이 없다면 이 문서의 `3. Swap 메모리 설정` 단계를 먼저 적용한 뒤 다시 진행합니다.
 
 ### Apache 접속이 안 되는 경우
 
