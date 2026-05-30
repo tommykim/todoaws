@@ -399,59 +399,101 @@ curl http://127.0.0.1:4000/api/todos
 
 정상이라면 JSON 배열이 응답됩니다.
 
-테스트 후 `Ctrl + C`로 서버를 종료합니다. 운영 환경에서는 다음 단계에서 systemd로 백그라운드 실행합니다.
+테스트 후 `Ctrl + C`로 서버를 종료합니다. 운영 환경에서는 다음 단계에서 PM2로 백그라운드 실행합니다.
 
 ---
 
-## 10. systemd로 Node.js 서버 등록
+## 10. PM2로 Node.js 서버 관리
 
-Node.js 서버가 EC2 재부팅 후에도 자동 실행되도록 systemd 서비스를 만듭니다.
+PM2는 Node.js 애플리케이션을 백그라운드에서 실행하고, 장애 시 자동 재시작하며, 서버 재부팅 후에도 다시 실행되도록 관리할 수 있는 프로세스 매니저입니다.
 
-```bash
-sudo nano /etc/systemd/system/todo-api.service
-```
+### 10-1. PM2 설치
 
-아래 내용을 입력합니다.
-
-```ini
-[Unit]
-Description=Todo App Express API
-After=network.target mysql.service
-
-[Service]
-Type=simple
-User=ubuntu
-WorkingDirectory=/var/www/todo-app
-ExecStart=/usr/bin/node /var/www/todo-app/server.js
-Restart=always
-RestartSec=5
-Environment=NODE_ENV=production
-
-[Install]
-WantedBy=multi-user.target
-```
-
-서비스 등록 및 실행:
+PM2를 전역으로 설치합니다.
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable todo-api
-sudo systemctl start todo-api
+sudo npm install -g pm2
 ```
 
-상태 확인:
+설치 확인:
 
 ```bash
-sudo systemctl status todo-api
+pm2 -v
 ```
 
-로그 확인:
+### 10-2. Express API 서버 실행
+
+프로젝트 폴더에서 `server.js`를 PM2로 실행합니다.
 
 ```bash
-journalctl -u todo-api -f
+cd /var/www/todo-app
+pm2 start server.js --name todo-api
 ```
 
-API 테스트:
+실행 상태를 확인합니다.
+
+```bash
+pm2 status
+```
+
+로그를 확인합니다.
+
+```bash
+pm2 logs todo-api
+```
+
+### 10-3. 서버 재부팅 후 자동 실행 설정
+
+현재 PM2 프로세스 목록을 저장합니다.
+
+```bash
+pm2 save
+```
+
+PM2 startup 명령을 생성합니다.
+
+```bash
+pm2 startup systemd
+```
+
+위 명령을 실행하면 `sudo env PATH=... pm2 startup systemd ...` 형태의 명령이 출력됩니다. 출력된 명령을 그대로 한 번 더 실행합니다.
+
+예시:
+
+```bash
+sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u ubuntu --hp /home/ubuntu
+```
+
+다시 저장합니다.
+
+```bash
+pm2 save
+```
+
+재부팅 후에도 실행되는지 확인하려면 EC2를 재부팅한 뒤 다시 접속해서 확인합니다.
+
+```bash
+sudo reboot
+```
+
+재접속 후:
+
+```bash
+pm2 status
+curl http://127.0.0.1:4000/api/todos
+```
+
+### 10-4. 자주 사용하는 PM2 명령
+
+```bash
+pm2 status
+pm2 logs todo-api
+pm2 restart todo-api
+pm2 stop todo-api
+pm2 delete todo-api
+```
+
+API 응답도 함께 확인합니다.
 
 ```bash
 curl http://127.0.0.1:4000/api/todos
@@ -593,13 +635,13 @@ cd /var/www/todo-app
 git pull
 npm install
 npm run build
-sudo systemctl restart todo-api
+pm2 restart todo-api
 sudo systemctl reload apache2
 ```
 
 백엔드 코드만 수정했다면 `npm run build`는 생략할 수 있습니다.
 
-프론트엔드 코드만 수정했다면 `sudo systemctl restart todo-api`는 생략할 수 있습니다.
+프론트엔드 코드만 수정했다면 `pm2 restart todo-api`는 생략할 수 있습니다.
 
 ---
 
@@ -610,7 +652,8 @@ sudo systemctl reload apache2
 Node.js 서버 상태를 확인합니다.
 
 ```bash
-sudo systemctl status todo-api
+pm2 status
+pm2 logs todo-api
 ```
 
 API 응답을 확인합니다.
