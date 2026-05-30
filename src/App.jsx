@@ -4,7 +4,7 @@ import TodoForm from './components/TodoForm'
 import TodoList from './components/TodoList'
 
 // 모든 API 요청이 향할 기본 주소
-const API_URL = 'http://localhost:4000/api/todos'
+const API_URL = '/api/todos'
 
 export default function App() {
   const [todos, setTodos] = useState([])
