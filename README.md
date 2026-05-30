@@ -405,7 +405,7 @@ curl http://127.0.0.1:4000/api/todos
 
 ## 10. PM2로 Node.js 서버 관리
 
-PM2는 Node.js 애플리케이션을 백그라운드에서 실행하고, 장애 시 자동 재시작하며, 서버 재부팅 후에도 다시 실행되도록 관리할 수 있는 프로세스 매니저입니다.
+PM2는 Node.js 애플리케이션을 백그라운드에서 실행하고, 장애 시 자동 재시작하도록 관리할 수 있는 프로세스 매니저입니다.
 
 ### 10-1. PM2 설치
 
@@ -442,48 +442,7 @@ pm2 status
 pm2 logs todo-api
 ```
 
-### 10-3. 서버 재부팅 후 자동 실행 설정
-
-현재 PM2 프로세스 목록을 저장합니다.
-
-```bash
-pm2 save
-```
-
-PM2 startup 명령을 생성합니다.
-
-```bash
-pm2 startup systemd
-```
-
-위 명령을 실행하면 `sudo env PATH=... pm2 startup systemd ...` 형태의 명령이 출력됩니다. 출력된 명령을 그대로 한 번 더 실행합니다.
-
-예시:
-
-```bash
-sudo env PATH=$PATH:/usr/bin pm2 startup systemd -u ubuntu --hp /home/ubuntu
-```
-
-다시 저장합니다.
-
-```bash
-pm2 save
-```
-
-재부팅 후에도 실행되는지 확인하려면 EC2를 재부팅한 뒤 다시 접속해서 확인합니다.
-
-```bash
-sudo reboot
-```
-
-재접속 후:
-
-```bash
-pm2 status
-curl http://127.0.0.1:4000/api/todos
-```
-
-### 10-4. 자주 사용하는 PM2 명령
+### 10-3. 자주 사용하는 PM2 명령
 
 ```bash
 pm2 status
